@@ -36,5 +36,13 @@ module.exports = {
       amd: 'react',
       root: 'React',
     },
+    // A declared dependency: resolved from the consumer's node_modules so it can
+    // be updated there, not frozen into this bundle.
+    psl: {
+      commonjs: 'psl',
+      commonjs2: 'psl',
+      amd: 'psl',
+      root: 'psl',
+    },
   },
 };

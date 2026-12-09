@@ -2,20 +2,16 @@ import React from 'react';
 import { trimString } from '../util/trimString';
 import RenderProduct from './products';
 import { safeVideoEmbedUrl } from '../util/safeUrl';
+import { applyUpdatedProperty } from '../util/applyUpdatedProperty';
 
-const RenderLarge = (props) => {
-  let imageClassName = props.spin ? 'responsiveImage App-logo' : 'responsiveImage';
-  const { updatedProperty } = props;
-
-  React.useEffect(() => {
-    if(!updatedProperty){
-      return
-    }
-    if(updatedProperty){
-      props.resultsToUse[updatedProperty.key] = updatedProperty.value;
-    }
-
-  }, [updatedProperty])
+const RenderLarge = (originalProps) => {
+  let imageClassName = originalProps.spin ? 'responsiveImage App-logo' : 'responsiveImage';
+  const { updatedProperty } = originalProps;
+  const resultsToUse = React.useMemo(
+    () => applyUpdatedProperty(originalProps.resultsToUse, updatedProperty),
+    [originalProps.resultsToUse, updatedProperty]
+  );
+  const props = { ...originalProps, resultsToUse };
 
   let feature = null;
   const videoSrc = safeVideoEmbedUrl(props?.resultsToUse?.video);
@@ -39,7 +35,7 @@ const RenderLarge = (props) => {
   } else {
     feature = (
       <div className={"imgWrapperLarge"}>
-        <img className={imageClassName} src={props?.resultsToUse?.image} alt={'alt'}/>
+        <img className={imageClassName} src={props?.resultsToUse?.image} alt={'alt'} referrerPolicy={'no-referrer'}/>
       </div>
     );
   }

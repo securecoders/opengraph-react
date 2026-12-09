@@ -22,7 +22,7 @@ const RenderProduct = ({ resultsToUse, size }) => {
       <div className={size === 'large' ? "wrapperLarge" : "outerWrapperSmall"}>
         <div style={{flex: 1}} >
           <div className={`imgWrapper${size === 'large' ? 'Large' : 'Small'}`}>
-            <img className={'responsiveImage'} src={imageSrc} alt={'alt'}/>
+            <img className={'responsiveImage'} src={imageSrc} alt={'alt'} referrerPolicy={'no-referrer'}/>
           </div>
         </div>
         <div className={`textWrapper${size === 'large' ? 'Large' : 'Small'}`}>
