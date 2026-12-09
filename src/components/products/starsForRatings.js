@@ -1,8 +1,14 @@
 import React from 'react';
 
-const RenderStarsForRating = (rating) => {
-    let bestRating = parseInt(rating?.bestRating) || 0;
-    let ratingValue = parseFloat(rating?.ratingValue) || 0;
+// Ratings are scraped, so clamp the scale before looping over it.
+const MAX_STARS = 5;
+
+const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+const RenderStarsForRating = ({ rating }) => {
+    const bestRating = clamp(parseInt(rating?.bestRating, 10) || 0, 0, MAX_STARS);
+    const ratingValue = parseFloat(rating?.ratingValue) || 0;
+    const reviewCount = parseInt(rating?.reviewCount, 10);
 
     let starArr = [];
     for (let i = 0; i < bestRating; i++){
@@ -16,7 +22,9 @@ const RenderStarsForRating = (rating) => {
     return (
       <p>
         {starArr}
-        <span className={'greyText'}>{` ${rating?.reviewCount} reviews`}</span>
+        {Number.isFinite(reviewCount) && reviewCount >= 0
+          ? <span className={'greyText'}>{` ${reviewCount} reviews`}</span>
+          : null}
       </p>
     )
 

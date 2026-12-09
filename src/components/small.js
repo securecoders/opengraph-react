@@ -2,17 +2,14 @@ import React from 'react';
 import { truncateDescription } from '../util/truncateDescription';
 import { trimString } from '../util/trimString';
 import RenderProduct from './products';
+import { applyUpdatedProperty } from '../util/applyUpdatedProperty';
 
 
-const RenderSmall = ({resultsToUse, dontUseProduct, updatedProperty } ) => {
-  React.useEffect(() => {
-    if(!updatedProperty){
-      return
-    }
-    if(updatedProperty){
-      resultsToUse[updatedProperty.key] = updatedProperty.value;
-    }
-  }, [updatedProperty])
+const RenderSmall = ({resultsToUse: baseResults, dontUseProduct, updatedProperty } ) => {
+  const resultsToUse = React.useMemo(
+    () => applyUpdatedProperty(baseResults, updatedProperty),
+    [baseResults, updatedProperty]
+  );
 
   if(resultsToUse.products && !dontUseProduct){
       return <RenderProduct resultsToUse={resultsToUse} size={'small'} />
@@ -21,7 +18,7 @@ const RenderSmall = ({resultsToUse, dontUseProduct, updatedProperty } ) => {
       <div className="outerWrapperSmall">
         <div style={{flex: 1}} >
           <div className={"imgWrapperSmall"}>
-            <img className={'responsiveImage'} src={resultsToUse?.image} alt={'alt'}/>
+            <img className={'responsiveImage'} src={resultsToUse?.image} alt={'alt'} referrerPolicy={'no-referrer'}/>
           </div>
         </div>
         <div className={"textWrapperSmall"}>

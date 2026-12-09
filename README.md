@@ -15,12 +15,13 @@ Explore a live demo at https://dashboard.opengraph.io/api-playground
  - [Custom Results Object](#custom-results-object)
  - [OpenGraph.io API Parameters](#opengraphio-api-parameters)
  - [Available Components](#available-components)
+ - [Security notes](#security-notes)
 
 ## What is Opengraph.io?
 
-OpenGraph.io client library for nodejs. Given a URL, the client will make a HTTP request to OpenGraph.io which will scrape the site for OpenGraph tags. If tags exist the tags will be returned to you.
+OpenGraph.io is an API that, given a URL, scrapes the site for OpenGraph tags and returns them. This package is a set of React components that call the API (or take results you already fetched) and render link preview cards in the browser.
 
-Often times the appropriate tags will not exist and this is where OpenGraph.io shines. It will infer what the OpenGraph tags probably would be an return them to you as hybridGraph.
+Often times the appropriate tags will not exist and this is where OpenGraph.io shines. It will infer what the OpenGraph tags probably would be and return them to you as hybridGraph.
 
 The hybridGraph results will always default to any OpenGraph tags that were found on the page. If only some tags were found, or none were, the missing tags will be inferred from the content on the page.
 
@@ -79,6 +80,7 @@ const ExampleComponent = () => {
 | forceCacheUpdate                   | boolean   | If this is supplied opengraph will not reply with cached result (defaults to false)                                                                               |
 | dontUseVideo                       | boolean   | Component will default to supplying a video player if it finds one in the results, pass this prop to override that behavior and just display an image like normal |
 | dontUseProduct                     | boolean   | Component will not show product information.                                                                                                                      |
+| newResults                         | obj       | Override one displayed field: `{ key, value }`. `key` is one of `site_name`, `title`, `description`, `url`, `image`, `favicon`, `video`; other keys are ignored and URL values must be http(s). |
 | debug                              | boolean   | Defaults to false. Want to see what results you're getting from the API? Just enable debug and look for 'RESULTS TO USE:' in the console.                         |
 
 ### Using Custom Site Results
@@ -117,6 +119,24 @@ const ExampleComponent = () => {
 };
 ```
 
+
+### Custom Results Object
+When `dontMakeCall` is set, pass `results` in the same shape the OpenGraph.io API returns, or as a flat object. The component reads each field from `openGraph`, then `htmlInferred`, then `hybridGraph`, then the top level:
+
+```javascript
+const results = {
+  hybridGraph: {
+    title: 'OpenGraph.io',
+    description: 'Unfurl any URL',
+    url: 'https://www.opengraph.io',
+    image: 'https://www.opengraph.io/og-image.png',
+    site_name: 'OpenGraph.io',
+    favicon: 'https://www.opengraph.io/favicon.ico',
+  },
+};
+```
+
+`url`, `image`, `favicon` and `video` must be `http:` or `https:` URLs; any other value is dropped.
 
 ### Keeping your key on a server
 Pass `proxyUrl` instead of `appId` and the component will `GET` that URL with
@@ -167,7 +187,7 @@ A request is cancelled when the last card waiting for it leaves the page.
 
 ## Available Components
 
-Currently, there are 6 components available for use. They are as follows:
+Currently, there are 5 components available for use. They are as follows:
 - large
     - This will display a larger preview card. This is the default component.
 - small
@@ -178,3 +198,14 @@ Currently, there are 6 components available for use. They are as follows:
     - This will display link previews in the same manner as Facebook
 - linkedin
   - This will display link previews in the same manner as LinkedIn
+
+## Security notes
+
+Preview data is third-party content. Titles, descriptions, images and links come from whatever page you preview, and the owner of that page controls them. The components treat it that way:
+
+- text is rendered as text, never as HTML;
+- links, images and videos must be `http:` or `https:`; video embeds are limited to a list of known players and sandboxed;
+- preview images are requested with `referrerPolicy="no-referrer"`, so the previewed site does not learn which page showed its card;
+- overrides passed through `newResults` are limited to `site_name`, `title`, `description`, `url`, `image`, `favicon` and `video`, and URL values go through the same checks.
+
+If you use `onlyFetch` and render the results yourself, apply the same care.
